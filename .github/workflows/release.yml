@@ -115,8 +115,69 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  macos-installer:
+    needs: ci
+    runs-on: macos-latest
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.meta.outputs.commit }}
+      filename: ${{ steps.meta.outputs.filename }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: true
+
+      - name: Build release macOS universal executable and .pkg installer
+        id: meta
+        env:
+          CGO_ENABLED: '0'
+          GOTOOLCHAIN: local
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Unexpected tag format: $tag"
+            exit 1
+          fi
+          version="${tag#v}"
+          commit=$(git rev-parse HEAD)
+          commit_date=$(TZ=UTC0 git show -s --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ HEAD)
+          ldflags="-s -w -X main.version=${version} -X main.commit=${commit} -X main.date=${commit_date}"
+
+          mkdir -p bin dist
+          GOOS=darwin GOARCH=arm64 go build -mod=readonly -trimpath -buildvcs=false -ldflags "$ldflags" -o bin/killport_darwin_arm64 ./cmd/killport
+          GOOS=darwin GOARCH=amd64 go build -mod=readonly -trimpath -buildvcs=false -ldflags "$ldflags" -o bin/killport_darwin_amd64 ./cmd/killport
+
+          native_bin="bin/killport_darwin_$(go env GOARCH)"
+          ver_output=$("$native_bin" version)
+          printf '%s\n' "$ver_output"
+          printf '%s\n' "$ver_output" | grep -qF "KillPort ${version}"
+
+          filename="killport_${version}_darwin_universal.pkg"
+          sh packaging/macos/build-pkg.sh \
+            --version "$version" \
+            --arm64-bin bin/killport_darwin_arm64 \
+            --amd64-bin bin/killport_darwin_amd64 \
+            --output "dist/${filename}"
+
+          test -f "dist/${filename}"
+          printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
+          printf 'filename=%s\n' "$filename" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macos-installer
+          path: dist/${{ steps.meta.outputs.filename }}
+          if-no-files-found: error
+          retention-days: 1
+
   publish:
-    needs: [ci, windows-installer]
+    needs: [ci, windows-installer, macos-installer]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -135,15 +196,17 @@ jobs:
       - name: Verify the live tag still points to the tested commit on main
         env:
           GH_TOKEN: ${{ github.token }}
-          INSTALLER_COMMIT: ${{ needs.windows-installer.outputs.commit }}
+          WINDOWS_INSTALLER_COMMIT: ${{ needs.windows-installer.outputs.commit }}
+          MACOS_INSTALLER_COMMIT: ${{ needs.macos-installer.outputs.commit }}
         run: |
           live=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" --jq .object.sha)
           test "$live" = "$(git rev-parse "$GITHUB_REF")"
           test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$(git rev-parse HEAD)"
-          test "$INSTALLER_COMMIT" = "$(git rev-parse HEAD)"
+          test "$WINDOWS_INSTALLER_COMMIT" = "$(git rev-parse HEAD)"
+          test "$MACOS_INSTALLER_COMMIT" = "$(git rev-parse HEAD)"
           git merge-base --is-ancestor HEAD origin/main
 
-      - name: Publish archives and checksums to GitHub Releases
+      - name: Publish archives, Linux packages and checksums to GitHub Releases
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
           version: v2.20.7
@@ -157,19 +220,42 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: windows-installer
-          path: ${{ runner.temp }}/installer-out
+          path: ${{ runner.temp }}/installers
 
-      - name: Upload Windows installer and update checksums
+      - name: Download macOS installer artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: macos-installer
+          path: ${{ runner.temp }}/installers
+
+      - name: Upload native installers and update checksums
         env:
           GH_TOKEN: ${{ github.token }}
-          INSTALLER_FILENAME: ${{ needs.windows-installer.outputs.filename }}
+          WINDOWS_INSTALLER_FILENAME: ${{ needs.windows-installer.outputs.filename }}
+          MACOS_INSTALLER_FILENAME: ${{ needs.macos-installer.outputs.filename }}
         run: |
-          installer_dir="$RUNNER_TEMP/installer-out"
-          test -f "$installer_dir/$INSTALLER_FILENAME"
-          (cd "$installer_dir" && sha256sum "$INSTALLER_FILENAME") >> dist/checksums.txt
+          installer_dir="$RUNNER_TEMP/installers"
+          test -f "$installer_dir/$WINDOWS_INSTALLER_FILENAME"
+          test -f "$installer_dir/$MACOS_INSTALLER_FILENAME"
+          (
+            cd "$installer_dir"
+            sha256sum "$WINDOWS_INSTALLER_FILENAME"
+            sha256sum "$MACOS_INSTALLER_FILENAME"
+          ) >> dist/checksums.txt
           LC_ALL=C sort -k2,2 -o dist/checksums.txt dist/checksums.txt
           gh release upload "$GITHUB_REF_NAME" \
-            "$installer_dir/$INSTALLER_FILENAME" \
+            "$installer_dir/$WINDOWS_INSTALLER_FILENAME" \
+            "$installer_dir/$MACOS_INSTALLER_FILENAME" \
             dist/checksums.txt \
             --repo "$GITHUB_REPOSITORY" \
             --clobber
+
+      - name: Remove orphaned untagged draft for this release name
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          draft_ids=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.draft == true and .name == \"KillPort $GITHUB_REF_NAME\" and ((.tag_name == \"\") or (.tag_name | startswith(\"untagged-\")))) | .id")
+          for id in $draft_ids; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done

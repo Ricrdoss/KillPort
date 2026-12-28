@@ -72,9 +72,67 @@ jobs:
           "$binary" version
           "$binary" list --help
 
-      - name: Check Unix install script syntax
+      - name: Check Unix shell scripts syntax
         if: runner.os == 'Linux'
-        run: sh -n install.sh
+        run: |
+          sh -n install.sh
+          sh -n packaging/macos/build-pkg.sh
+
+      - name: Build Linux packages snapshot (deb, rpm, apk)
+        if: runner.os == 'Linux' && matrix.go == '1.27.5'
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          version: v2.20.7
+          args: release --snapshot --clean
+        env:
+          GITHUB_REF_TYPE: snapshot
+          GOTOOLCHAIN: local
+
+      - name: Smoke-test Linux packages
+        if: runner.os == 'Linux' && matrix.go == '1.27.5'
+        run: |
+          for ext in deb rpm apk; do
+            for arch in amd64 arm64; do
+              matches=(dist/killport_*_linux_"$arch"."$ext")
+              test -f "${matches[0]}"
+            done
+          done
+
+          deb=(dist/killport_*_linux_amd64.deb)
+          sudo dpkg -i "${deb[0]}"
+          /usr/bin/killport version
+          test -f /usr/share/doc/killport/LICENSE
+          test -f /usr/share/doc/killport/README.md
+          sudo dpkg -r killport
+          test ! -e /usr/bin/killport
+
+      - name: Build and smoke-test macOS universal installer
+        if: runner.os == 'macOS'
+        run: |
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -mod=readonly -trimpath -buildvcs=false -o bin/killport_darwin_arm64 ./cmd/killport
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -mod=readonly -trimpath -buildvcs=false -o bin/killport_darwin_amd64 ./cmd/killport
+
+          sh packaging/macos/build-pkg.sh \
+            --version 0.0.0 \
+            --arm64-bin bin/killport_darwin_arm64 \
+            --amd64-bin bin/killport_darwin_amd64 \
+            --output dist/killport_0.0.0_darwin_universal.pkg
+
+          expand_dir="$RUNNER_TEMP/killport-pkg-smoke"
+          rm -rf "$expand_dir"
+          pkgutil --expand-full dist/killport_0.0.0_darwin_universal.pkg "$expand_dir"
+
+          payload="$expand_dir/killport-component.pkg/Payload"
+          test -x "$payload/usr/local/bin/killport"
+          lipo_out=$(lipo -info "$payload/usr/local/bin/killport")
+          printf '%s\n' "$lipo_out"
+          printf '%s\n' "$lipo_out" | grep -q 'arm64'
+          printf '%s\n' "$lipo_out" | grep -q 'x86_64'
+          "$payload/usr/local/bin/killport" version
+          test -f "$payload/usr/local/share/doc/killport/LICENSE"
+          test -f "$payload/usr/local/share/doc/killport/README.md"
+          test -x "$payload/usr/local/share/killport/uninstall.sh"
+          sh -n "$payload/usr/local/share/killport/uninstall.sh"
 
       - name: Check PowerShell install script syntax
         if: runner.os == 'Windows'

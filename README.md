@@ -25,12 +25,38 @@ with the port from the error. Run `killport` for the interactive view.
 
 ### Quick install (recommended)
 
-- **Windows installer (`.exe`)** — Download
-  `killport_<version>_windows_amd64_setup.exe` from the
-  [Releases](https://github.com/Ricrdoss/KillPort/releases/latest) page and run
-  it. The wizard installs `killport.exe` for your user account (or all users),
-  adds it to `PATH`, optionally creates shortcuts and registers a standard
-  Windows uninstaller.
+#### Native installers (GitHub Releases)
+
+Download the installer for your system from the
+[Releases](https://github.com/Ricrdoss/KillPort/releases/latest) page:
+
+- **Windows (`.exe` setup)** — Run
+  `killport_<version>_windows_amd64_setup.exe`. Installs `killport.exe` for
+  your user account (or all users), adds it to `PATH`, optionally creates
+  shortcuts and registers a standard Windows uninstaller.
+- **macOS (`.pkg` universal installer)** — Open
+  `killport_<version>_darwin_universal.pkg` (works on both Apple Silicon and
+  Intel Macs). Installs `killport` to `/usr/local/bin/killport` and includes
+  an uninstaller at `/usr/local/share/killport/uninstall.sh`. Because the
+  package is unsigned, use right-click → **Open** (or **Privacy & Security →
+  Open Anyway**) on first launch.
+- **Linux (`.deb`, `.rpm`, `.apk`)** — Download the matching `amd64` or
+  `arm64` package and install it with your package manager (or double-click it
+  in your desktop software manager):
+
+```sh
+# Debian / Ubuntu / Linux Mint
+sudo apt install ./killport_<version>_linux_amd64.deb
+
+# Fedora / RHEL / Rocky / openSUSE
+sudo dnf install ./killport_<version>_linux_amd64.rpm
+
+# Alpine Linux
+sudo apk add --allow-untrusted ./killport_<version>_linux_amd64.apk
+```
+
+#### One-line install scripts
+
 - **Windows (PowerShell)** — Downloads the latest Windows release archive,
   verifies its SHA-256 checksum against `checksums.txt`, installs
   `killport.exe` to `%LOCALAPPDATA%\Programs\KillPort` and adds it to your user

@@ -1,8 +1,9 @@
 # Releasing KillPort
 
-The GitHub workflow publishes release archives, the Windows Inno Setup
-installer and `checksums.txt`. Homebrew and Scoop use separate, manually
-maintained repositories. The templates here do not register a tap or bucket.
+The GitHub workflow publishes release archives, native installers (Windows
+Inno Setup `.exe`, macOS universal `.pkg`, Linux `.deb`/`.rpm`/`.apk`) and
+`checksums.txt`. Homebrew and Scoop use separate, manually maintained
+repositories. The templates here do not register a tap or bucket.
 
 ## First publication
 
@@ -90,3 +91,28 @@ The release workflow compiles [windows/killport.iss](windows/killport.iss) on
 go build -trimpath -o bin\killport.exe .\cmd\killport
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=0.0.0 packaging\windows\killport.iss
 ```
+
+## macOS installer (`.pkg`)
+
+The release workflow runs [macos/build-pkg.sh](macos/build-pkg.sh) on
+`macos-latest` to combine `darwin/arm64` and `darwin/amd64` builds into a
+universal installer package (`killport_VERSION_darwin_universal.pkg`) using
+`lipo`, `pkgbuild` and `productbuild`. To build it locally on macOS:
+
+```sh
+GOOS=darwin GOARCH=arm64 go build -trimpath -o bin/killport_darwin_arm64 ./cmd/killport
+GOOS=darwin GOARCH=amd64 go build -trimpath -o bin/killport_darwin_amd64 ./cmd/killport
+sh packaging/macos/build-pkg.sh \
+  --version 0.0.0 \
+  --arm64-bin bin/killport_darwin_arm64 \
+  --amd64-bin bin/killport_darwin_amd64 \
+  --output dist/killport_0.0.0_darwin_universal.pkg
+```
+
+## Linux packages (`.deb`, `.rpm`, `.apk`)
+
+GoReleaser builds Linux `deb`, `rpm` and `apk` packages for `amd64` and
+`arm64` automatically via the `nfpms` section of
+[.goreleaser.yaml](../.goreleaser.yaml). Each package installs
+`/usr/bin/killport`, `/usr/share/doc/killport/LICENSE` and
+`/usr/share/doc/killport/README.md`.
