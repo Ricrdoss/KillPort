@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="574" viewBox="0 0 950 574" role="img" aria-labelledby="title description">
+  <title id="title">KillPort interactive terminal</title>
+  <desc id="description">Seven sample listeners. The selected Node.js process on port 5173 belongs to the dashboard project on the feat/search branch.</desc>
+  <rect width="950" height="574" rx="14" fill="#10151d"/>
+  <rect x="36" y="33" width="878" height="48" rx="10" stroke="#526176" stroke-width="1.5" fill="none"/>
+  <g font-family="Cascadia Mono, Consolas, Menlo, monospace" font-size="17" fill="#dde5f1">
+    <circle cx="730" cy="57" r="4" fill="#49b590"/>
+    <text y="63"><tspan x="65" fill="#589ff3" font-weight="bold">&gt;_</tspan><tspan x="95" font-weight="bold">KillPort</tspan><tspan x="205" fill="#8895a7">/</tspan><tspan x="245" fill="#8895a7">Local listeners</tspan><tspan x="585">7 TCP ports</tspan><tspan x="745">Live</tspan><tspan x="805" fill="#8895a7">14:32:08</tspan></text>
+    <text y="135"><tspan x="55" fill="#8895a7">PORT</tspan><tspan x="125" fill="#8895a7">PROCESS</tspan><tspan x="405" fill="#8895a7">PID</tspan><tspan x="475" fill="#8895a7">MEMORY</tspan><tspan x="555" fill="#8895a7">UPTIME</tspan><tspan x="635" fill="#8895a7">PROJECT</tspan></text>
+    <text y="159"><tspan x="55" fill="#589ff3" font-weight="bold">3000</tspan><tspan x="125">node</tspan><tspan x="395" fill="#8895a7">1536</tspan><tspan x="475" fill="#8895a7">184 MB</tspan><tspan x="585" fill="#8895a7">12m</tspan><tspan x="635">storefront (main)</tspan></text>
+    <text y="183"><tspan x="55" fill="#589ff3" font-weight="bold">4173</tspan><tspan x="125">vite</tspan><tspan x="395" fill="#8895a7">4290</tspan><tspan x="485" fill="#8895a7">89 MB</tspan><tspan x="585" fill="#8895a7">31m</tspan><tspan x="635">docs (preview)</tspan></text>
+    <rect x="35" y="189" width="880" height="24" rx="3" fill="#213b59"/>
+    <text y="207"><tspan x="35" fill="#d5e9ff" font-weight="bold">› 5173</tspan><tspan x="125" fill="#d5e9ff" font-weight="bold">node</tspan><tspan x="395" fill="#d5e9ff" font-weight="bold">7284</tspan><tspan x="485" fill="#d5e9ff" font-weight="bold">97 MB</tspan><tspan x="595" fill="#d5e9ff" font-weight="bold">7m</tspan><tspan x="635" fill="#d5e9ff" font-weight="bold">dashboard (feat/search)</tspan></text>
+    <text y="231"><tspan x="55" fill="#589ff3" font-weight="bold">5432</tspan><tspan x="125">postgres</tspan><tspan x="395" fill="#8895a7">1468</tspan><tspan x="485" fill="#8895a7">53 MB</tspan><tspan x="595" fill="#8895a7">5h</tspan><tspan x="635">data</tspan></text>
+    <text y="255"><tspan x="55" fill="#589ff3" font-weight="bold">6379</tspan><tspan x="125">redis-server</tspan><tspan x="395" fill="#8895a7">1931</tspan><tspan x="485" fill="#8895a7">11 MB</tspan><tspan x="595" fill="#8895a7">2h</tspan><tspan x="635">cache</tspan></text>
+    <text y="279"><tspan x="55" fill="#589ff3" font-weight="bold">8000</tspan><tspan x="125">python</tspan><tspan x="395" fill="#8895a7">8820</tspan><tspan x="485" fill="#8895a7">74 MB</tspan><tspan x="585" fill="#8895a7">38m</tspan><tspan x="635">worker (dev)</tspan></text>
+    <text y="303"><tspan x="55" fill="#589ff3" font-weight="bold">8080</tspan><tspan x="125">go</tspan><tspan x="395" fill="#8895a7">6205</tspan><tspan x="485" fill="#8895a7">35 MB</tspan><tspan x="585" fill="#8895a7">16m</tspan><tspan x="635">api (main)</tspan></text>
+    <path d="M35 321H915" stroke="#526176" stroke-width="1.5"/>
+    <text y="351"><tspan x="55" font-weight="bold">node</tspan><tspan x="115" fill="#8895a7">·</tspan><tspan x="145" fill="#8895a7">PID 7284</tspan><tspan x="845" fill="#8895a7">3 of 7</tspan></text>
+    <text y="375"><tspan x="55" fill="#8895a7">Command</tspan><tspan x="175">node ./node_modules/vite/bin/vite.js --host localhost</tspan></text>
+    <text y="399"><tspan x="55" fill="#8895a7">CWD</tspan><tspan x="175">/projects/dashboard</tspan></text>
+    <text y="423"><tspan x="55" fill="#8895a7">Address</tspan><tspan x="175">127.0.0.1:5173, [::1]:5173</tspan></text>
+    <text y="447"><tspan x="55" fill="#8895a7">Project</tspan><tspan x="175">dashboard (feat/search)</tspan></text>
+    <path d="M35 465H915" stroke="#526176" stroke-width="1.5"/>
+    <text y="495"><tspan x="45" fill="#589ff3" font-weight="bold">›</tspan><tspan x="65" fill="#8895a7">Search by port, process, PID or project</tspan><tspan x="825" font-weight="bold">/</tspan><tspan x="845" fill="#8895a7">Filter</tspan></text>
+    <path d="M35 513H915" stroke="#526176" stroke-width="1.5"/>
+    <text y="543"><tspan x="45" font-weight="bold">↑↓</tspan><tspan x="75" fill="#8895a7">Move</tspan><tspan x="135" font-weight="bold">Enter</tspan><tspan x="195" fill="#8895a7">Inspect</tspan><tspan x="285" font-weight="bold">o</tspan><tspan x="305" fill="#8895a7">Open</tspan><tspan x="365" font-weight="bold">c</tspan><tspan x="385" fill="#8895a7">Copy</tspan><tspan x="445" font-weight="bold">x</tspan><tspan x="465" fill="#8895a7">Stop</tspan><tspan x="525" font-weight="bold">X</tspan><tspan x="545" fill="#8895a7">Kill</tspan><tspan x="605" font-weight="bold">?</tspan><tspan x="625" fill="#8895a7">Keys</tspan><tspan x="685" font-weight="bold">q</tspan><tspan x="705" fill="#8895a7">Quit</tspan></text>
+  </g>
+</svg>

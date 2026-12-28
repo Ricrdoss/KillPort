@@ -1,0 +1,76 @@
+name: Bug report
+description: Report unexpected behavior in KillPort.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue will be public. For suspected vulnerabilities, follow SECURITY.md
+        and use GitHub's private vulnerability reporting form.
+        Redact credentials, command arguments, paths and private names throughout.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What were you trying to do, and how did the problem affect you?
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version and architecture
+      description: Include your Linux distribution and kernel version if relevant.
+    validations:
+      required: true
+  - type: input
+    id: killport-version
+    attributes:
+      label: KillPort version
+      description: Run `killport version`. For a development build, include the commit if known.
+    validations:
+      required: true
+  - type: input
+    id: go-version
+    attributes:
+      label: Go version
+      description: Include `go version` if you built KillPort from source.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: |
+        List commands or keystrokes, relevant settings and terminal details.
+        For stop operations, use only a disposable process you started for this test.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the exit code if you ran a CLI command.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted logs or terminal output
+      description: |
+        Share only the relevant excerpt. JSON, prompts and screenshots may contain
+        complete command lines, secrets, usernames, addresses and project paths.
+      render: text
