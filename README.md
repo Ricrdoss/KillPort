@@ -23,10 +23,37 @@ with the port from the error. Run `killport` for the interactive view.
 
 ## Installation
 
+### Quick install (recommended)
+
+- **Windows installer (`.exe`)** — Download
+  `killport_<version>_windows_amd64_setup.exe` from the
+  [Releases](https://github.com/Ricrdoss/KillPort/releases/latest) page and run
+  it. The wizard installs `killport.exe` for your user account (or all users),
+  adds it to `PATH`, optionally creates shortcuts and registers a standard
+  Windows uninstaller.
+- **Windows (PowerShell)** — Downloads the latest Windows release archive,
+  verifies its SHA-256 checksum against `checksums.txt`, installs
+  `killport.exe` to `%LOCALAPPDATA%\Programs\KillPort` and adds it to your user
+  `PATH`:
+
+```powershell
+irm https://raw.githubusercontent.com/Ricrdoss/KillPort/main/install.ps1 | iex
+```
+
+- **macOS and Linux** — Downloads the matching release archive, verifies its
+  SHA-256 checksum against `checksums.txt` and installs `killport` to
+  `~/.local/bin` (override with `KILLPORT_INSTALL_DIR` or `KILLPORT_VERSION`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Ricrdoss/KillPort/main/install.sh | sh
+```
+
+Review [install.ps1](install.ps1) or [install.sh](install.sh) before running if
+you prefer to inspect remote scripts first.
+
 ### With Go
 
-Once this repository is public, install the latest published source with
-Go 1.26 or later.
+Install the latest published source with Go 1.26 or later.
 
 ```sh
 go install github.com/Ricrdoss/KillPort/cmd/killport@latest

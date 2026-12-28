@@ -71,3 +71,106 @@ jobs:
           binary="./bin/killport$(go env GOEXE)"
           "$binary" version
           "$binary" list --help
+
+      - name: Check Unix install script syntax
+        if: runner.os == 'Linux'
+        run: sh -n install.sh
+
+      - name: Check PowerShell install script syntax
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path 'install.ps1').Path,
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+
+      - name: Build and smoke-test Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = @(
+            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+            'C:\Program Files\Inno Setup 6\ISCC.exe'
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            $cmd = Get-Command iscc -ErrorAction SilentlyContinue
+            if ($cmd) { $iscc = $cmd.Source }
+          }
+          if (-not $iscc) {
+            throw 'Inno Setup compiler (ISCC.exe) not found on runner.'
+          }
+
+          $binary = (Resolve-Path 'bin\killport.exe').Path
+          $outDir = Join-Path (Get-Location).Path 'dist'
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+
+          & $iscc '/DMyAppVersion=0.0.0' "/DMyBinaryPath=$binary" "/DMyOutputDir=$outDir" packaging\windows\killport.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $setupExe = Join-Path $outDir 'killport_0.0.0_windows_amd64_setup.exe'
+          if (-not (Test-Path -LiteralPath $setupExe -PathType Leaf)) {
+            throw "Expected installer at $setupExe"
+          }
+
+          $testDir = Join-Path $env:RUNNER_TEMP 'killport-installer-smoke'
+          $proc = Start-Process -FilePath $setupExe -ArgumentList @(
+            '/VERYSILENT',
+            '/SUPPRESSMSGBOXES',
+            '/NORESTART',
+            '/CURRENTUSER',
+            '/TASKS=addtopath',
+            "/DIR=`"$testDir`""
+          ) -Wait -PassThru
+          if ($proc.ExitCode -ne 0) {
+            throw "Silent installer exited with code $($proc.ExitCode)"
+          }
+
+          $installedExe = Join-Path $testDir 'killport.exe'
+          if (-not (Test-Path -LiteralPath $installedExe -PathType Leaf)) {
+            throw "Installed executable missing at $installedExe"
+          }
+          & $installedExe version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $envKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $false)
+          $userPath = [string]$envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+          $envKey.Close()
+          if (($userPath -split ';') -notcontains $testDir) {
+            throw "Expected '$testDir' in HKCU\Environment\Path after install, got: $userPath"
+          }
+
+          $uninstaller = Join-Path $testDir 'unins000.exe'
+          $uproc = Start-Process -FilePath $uninstaller -ArgumentList @(
+            '/VERYSILENT',
+            '/SUPPRESSMSGBOXES',
+            '/NORESTART'
+          ) -Wait -PassThru
+          if ($uproc.ExitCode -ne 0) {
+            throw "Silent uninstaller exited with code $($uproc.ExitCode)"
+          }
+
+          $userPathAfter = ''
+          for ($i = 0; $i -lt 40; $i++) {
+            $envKey = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Environment', $false)
+            $userPathAfter = [string]$envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+            $envKey.Close()
+            if (-not (Test-Path -LiteralPath $testDir) -and (($userPathAfter -split ';') -notcontains $testDir)) {
+              break
+            }
+            Start-Sleep -Milliseconds 250
+          }
+          if (Test-Path -LiteralPath $installedExe) {
+            throw "Executable was not removed by uninstaller: $installedExe"
+          }
+          if (($userPathAfter -split ';') -contains $testDir) {
+            throw "Expected '$testDir' to be removed from HKCU\Environment\Path after uninstall, got: $userPathAfter"
+          }

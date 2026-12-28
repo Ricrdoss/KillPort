@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Windows graphical installer (`killport_<version>_windows_amd64_setup.exe`)
+  built with Inno Setup 6, with per-user or all-users installation, `PATH`
+  management, optional shortcuts and clean uninstallation.
+- Cross-platform quick install scripts (`install.ps1` for Windows and
+  `install.sh` for macOS and Linux) with mandatory SHA-256 verification against
+  `checksums.txt`.
+
 ## v1.0.0 - 2026-12-28
 
 ### Added

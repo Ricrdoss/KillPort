@@ -1,8 +1,8 @@
 # Releasing KillPort
 
-The GitHub workflow publishes archives and `checksums.txt`. Homebrew and Scoop
-use separate, manually maintained repositories. The templates here do not
-register a tap or bucket.
+The GitHub workflow publishes release archives, the Windows Inno Setup
+installer and `checksums.txt`. Homebrew and Scoop use separate, manually
+maintained repositories. The templates here do not register a tap or bucket.
 
 ## First publication
 
@@ -77,4 +77,16 @@ on Windows AMD64 and confirm the printed version before submitting it.
 ```powershell
 scoop install .\bucket\killport.json
 killport version
+```
+
+## Windows installer (Inno Setup)
+
+The release workflow compiles [windows/killport.iss](windows/killport.iss) on
+`windows-latest` with Inno Setup 6 and attaches
+`killport_VERSION_windows_amd64_setup.exe` alongside its SHA-256 entry in
+`checksums.txt`. To build it locally on Windows with Inno Setup 6 installed:
+
+```powershell
+go build -trimpath -o bin\killport.exe .\cmd\killport
+& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=0.0.0 packaging\windows\killport.iss
 ```
