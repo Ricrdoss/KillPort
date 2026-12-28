@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.1.0 - 2026-12-28
+
 ### Added
 
 - Windows graphical installer (`killport_<version>_windows_amd64_setup.exe`)
