@@ -1,0 +1,15 @@
+/bin/
+/dist/
+/killport
+/killport.exe
+*.test
+*.test.exe
+coverage.*
+*.prof
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.idea/
+.vscode/

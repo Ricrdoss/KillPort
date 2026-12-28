@@ -1,2 +1,2 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Use the same line endings in Windows and Unix source and release archives.
+* text=auto eol=lf
